@@ -16,7 +16,7 @@
     "Web Audio API",
     "Blender"
   ],
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license": "MIT",
   "topics": [
     "browser-game",
@@ -55,14 +55,18 @@
       "https://github.com/Furkiozknn/social-videos/releases/download/promo-2026-10/2026-10-28-mehter-tr.mp4"
     ]
   },
-  "tests": null,
+  "tests": [
+    "tools/smoke.mjs",
+    "tools/gate.mjs",
+    "test/duman.mjs"
+  ],
   "ci": {
     "workflows": ["smoke.yml"],
     "badge": null
   },
   "docs": {
     "readme": "README.md",
-    "changelog": null,
+    "changelog": "CHANGELOG.md",
     "version_history": null,
     "roadmap": null,
     "security": null,

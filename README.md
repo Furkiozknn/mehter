@@ -29,7 +29,9 @@
   <sub>Watch the promo: <a href="https://github.com/Furkiozknn/social-videos/releases/download/promo-2026-10/2026-10-28-mehter-en.mp4">EN</a> &middot; <a href="https://github.com/Furkiozknn/social-videos/releases/download/promo-2026-10/2026-10-28-mehter-tr.mp4">TR</a></sub>
 </p>
 
-<!-- gameplay gif -->
+<p align="center">
+  <img src="docs/gameplay.gif" width="100%" alt="Mehter gameplay preview: notes rolling down four lanes toward the gilded hit line as the band marches.">
+</p>
 
 ## Features
 
@@ -48,14 +50,15 @@
 
 </details>
 
-## What's new in v2.1 (November 2026)
+## What's new in v2.2 (December 2026)
 
-The full list is in [CHANGELOG.md](CHANGELOG.md) (Turkish) and in the in-game **Yenilikler** window (the version tag on the main menu).
+The full list is in [CHANGELOG.md](CHANGELOG.md) (Turkish) and in the in-game **Yenilikler / What's new** window (the version tag on the main menu).
 
-- **What's new window and version tag** on the main menu.
-- **Your last marches:** the last 8 finished marches (song, difficulty, grade, score) are kept locally on the device.
-- **Full combo:** no miss and no broken hold earns a seal on the results card and a passport badge.
-- Fixes: the footer link now opens the games page; Turkish page title, description and share card; a Turkish 404 page.
+- **Practice Mode & controls:** toggling Practice Mode mid-song takes effect immediately (while keeping records/badges locked if used), `Esc` closes every menu screen, the song preview button stops on a second click, and returning to the main menu from Pause resumes the audio context.
+- **Touch & timing cues:** touch lanes use pointer capture and stay lit while holding zurna notes, holds released during pause no longer stick on resume, Good hits show an instant early/late cue, and Easy mode clearly notes that only the Davul and Kös lanes are used.
+- **Calibration, accessibility & stability:** muted-audio warning and duplicate-tap filtering in calibration, `autoPause` and text-size scaling support, safe-area insets for notched phones, Today's March saved to match history, and Low quality now disables post-processing.
+
+Previous highlights (v2.1): What's new window, last 8 marches history, and Full Combo seal/badge.
 
 ## How to play
 
@@ -98,7 +101,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md) (Turkish) and in the in-game **
 
 - **Audio control:** Sound settings allow volume and mute adjustments.
 - **Touch:** Four responsive touch zones at the bottom of the screen.
-- **Persistence:** Settings (volumes, TR / EN, Low / High quality, key bindings and the calibration offset) are saved in `localStorage` under `arena.mehter.settings`; best results under `arena.mehter.best`. Turkish is the default language; phones start on the Low tier.
+- **Persistence:** Settings (volumes, TR / EN, Low / High quality, key bindings and the calibration offset) are saved in `localStorage` under `arena.mehter.settings`; best results under `arena.mehter.best` (and `arena.mehter.best.easy` for Easy); last 8 marches under `arena.mehter.history`. First visit follows the browser language (Turkish for `tr` browsers, English otherwise); phones start on the Low tier.
 
 <details>
 <summary><b>URL flags for testing</b></summary>
@@ -140,7 +143,7 @@ In the browser console, `window.mehter.state()` returns the live state (includin
 **Visual updates (gameplay rules, controls, and bot logic are untouched):**
 - **Environment:** Arcaded houses with gold cornices and striped awnings, a mosaic floor drawn on canvas (replaced by the cobblestone asset when loaded), canvas-painted banners with crescent and star, a mosque dome and minarets closing the far end, and green gardens beside the carpet.
 - **Band:** The drum stick strikes on davul notes, zil rings flash gold on zil hits, and the zurna sways while notes are held.
-- **Look:** Gilded hit line glowing on the beat, gold and crimson sparks and confetti, crimson panels with gold frames, gilded buttons, tuğra-style flourish dividers, and Georgia headings (system font, zero download).
+- **Look:** Gilded hit line glowing on the beat, gold and crimson sparks and confetti, crimson panels with gold frames, gilded buttons, tuğra-style flourish dividers, and Amiri / Nunito Sans typography (with Georgia and system fallbacks).
 - **Language:** First visit follows the browser (Turkish for `tr` browsers, English otherwise).
 
 **Measured on an Intel UHD 620 laptop (headless Chrome, 1280x720 with `?debug`, ~13 s into song 1):**
