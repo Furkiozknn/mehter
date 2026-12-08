@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026 (Oynanış turu)
+
+- **İlk dakika rehberi:** yeni oyuncuya ilk 12 isabete kadar yaklaşan notanın şeridi ve tuşu (dokunmatikte «bu şeride dokun»), ilk 3 zurna notasında «basılı tut» ipucu gösterilir. Yerelde `arena.mehter.tut` anahtarında tutulur; Ayarlar → «İpuçlarını sıfırla» ile yeniden açılır. Bot, `?auto` ve kayıtsız (`?nosave`) koşularda görünmez; yüksek karşıtlık ve azaltılmış hareket ayarlarına uyar.
+- **Hızlı yeniden başlatma:** duraklatma ve sonuç ekranında `R`; oyun sırasında kazara basışa karşı 1,5 sn içinde iki kez `R`. Şeride atanmış bir tuş `R` ise o tuş şerit tuşu olarak kalır. Duraklatma ve sonuç ekranında ipucu yazısı eklendi.
+- **Hedefler ve kariyer:** 9 kalıcı hedef (bir marşı bitir, S derecesi, 50 ve 100 kombo, tam kombo, dört katman, Zor’da bitir, 6 marşın hepsini bitir, 1000 isabet); tamamlanınca bildirim, ilerleme Yenilikler penceresindeki «Hedeflerin» bölümünde. Yerelde `arena.mehter.career` anahtarında tutulur; Ruh tükenmez açıkken yalnızca marş ve isabet sayacı artar, hedef ilerlemesi yazılmaz. Mevcut kayıt anahtarlarına dokunulmadı; puanlama, denge ve bulmaca üretimi değişmedi.
+- **Metinler:** tüm yeni metinler TR ve EN eklendi; sürüm v2.3.
+
 ## v2.2 · Aralık 2026
 
 - **Pratik Modu düzeltmesi:** oyun sırasında HUD'daki «Pratik» düğmesi veya Duraklat → Ayarlar üzerinden Pratik Modu açıp kapatmak artık aktif şarkıyı anında etkiler; şarkı içinde bir kez bile açıldıysa rekor ve rozet kilidi korunur.

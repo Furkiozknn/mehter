@@ -2512,6 +2512,41 @@ body.easy-mode #touch .tz[data-lane="2"], body.easy-mode #touch .tz[data-lane="3
 #toasts .bad { border-color: #FF5E74; color: #FFAAB5; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Tur 2: ilk dakika rehberi, hedefler, kısayol ipuçları */
+#tutcue {
+  position: fixed;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  z-index: 11;
+  pointer-events: none;
+  max-width: min(88vw, 420px);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(38, 13, 10, 0.86);
+  border: 1.5px solid var(--gold);
+  color: var(--parchment);
+  font-size: calc(15px * var(--arena-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#tutcue.show { opacity: 1; }
+body:not(.playing) #tutcue { display: none; }
+html[data-arena-reduced-motion] #tutcue { transition: none; }
+html[data-arena-contrast] #tutcue { background: #000; border-color: #fff; color: #fff; }
+.key-hint { font-size: calc(12px * var(--arena-text-scale, 1)); margin: 6px 0 0; }
+.goal-sum { margin: 2px 0 6px; font-size: calc(13px * var(--arena-text-scale, 1)); text-align: left; }
+.goal-list { margin: 0; padding: 0; list-style: none; text-align: left; font-size: calc(13px * var(--arena-text-scale, 1)); color: var(--parchment); }
+.goal-list li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px dotted rgba(232, 178, 58, 0.25); overflow-wrap: anywhere; }
+.goal-list .gl-mark { min-width: 1.2em; text-align: center; color: #b8aacd; font-weight: 800; }
+.goal-list li.done .gl-mark { color: var(--gold-hi); }
+.goal-list .gl-txt { flex: 1; min-width: 0; }
+.goal-list .gl-prog { font-variant-numeric: tabular-nums; color: #b8aacd; }
+html[data-arena-contrast] .goal-list .gl-mark, html[data-arena-contrast] .goal-list .gl-prog { color: #fff; }
+
 /* Debug Console */
 #dbg {
   position: fixed;
@@ -2843,6 +2878,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
 </div>
 
 <div id="judge" aria-live="polite"></div>
+<div id="tutcue" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <pre id="dbg" class="hidden"></pre>
 
@@ -2905,7 +2941,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <p class="loading" id="loading">Yükleniyor… 0/1</p>
       <div id="title-best"></div>
       <p id="title-daily" class="muted"></p>
-      <button id="b-news" class="ver" type="button" aria-haspopup="dialog"><span id="ver-txt">v2.2 · Aralık 2026</span></button>
+      <button id="b-news" class="ver" type="button" aria-haspopup="dialog"><span id="ver-txt">v2.3 · Aralık 2026</span></button>
     </div>
   </div>
   <div class="foot"><a id="a-others" href="https://furkiozknn.github.io/" data-i18n="otherGames">Diğer oyunlar</a> · <span data-i18n="builtBy">Claude Haiku 5.5 ile yapıldı</span></div>
@@ -2990,6 +3026,9 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <div class="row">
         <button id="b-a11y" class="full-btn" data-i18n="a11y">Erişilebilirlik</button>
       </div>
+      <div class="row">
+        <button id="b-tut-reset" class="full-btn" data-i18n="tutReset">İpuçlarını sıfırla</button>
+      </div>
     </div>
 
     <div class="setting-group">
@@ -3019,6 +3058,9 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <p class="ledger-desc" id="news-ver"></p>
     </div>
     <ul class="news-list" id="news-list"></ul>
+    <h3 class="news-sub" data-i18n="goalsTitle">Hedeflerin</h3>
+    <p class="muted goal-sum" id="goal-sum"></p>
+    <ul class="goal-list" id="goal-list"></ul>
     <h3 class="news-sub" data-i18n="histTitle">Son marşların</h3>
     <ol class="hist-list" id="hist-list"></ol>
     <div class="btns"><button id="b-news-close" class="primary" data-i18n="back">Geri</button></div>
@@ -3057,6 +3099,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
     </div>
     <h2 id="pause-title" data-i18n="pause">Duraklat</h2>
     <p class="muted" data-i18n="pauseHint">Devam etmek için Devam’a basın</p>
+    <p class="muted key-hint" data-i18n="restartHint">Hızlı yeniden başlat: R</p>
     <div class="btns pause-btn-col">
       <button id="b-resume" class="primary" data-i18n="resume">Devam</button>
       <button id="b-restart" data-i18n="restart">Yeniden başlat</button>
@@ -3097,6 +3140,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <button id="b-share" data-i18n="share">Paylaş</button>
       <button id="b-other" data-i18n="anotherGame">Başka oyun</button>
     </div>
+    <p class="muted key-hint" data-i18n="againHint">Tekrar oyna: R</p>
 
     <div class="stats-grid" id="r-stats"></div>
 
@@ -3174,6 +3218,10 @@ const I18N = {
     play: 'Oyna', settings: 'Ayarlar', calib: 'Kalibrasyon', back: 'Geri', start: 'Başla',
     selectSong: 'Şarkı seç', easy: 'Kolay', normal: 'Normal', hard: 'Zor',
     resume: 'Devam', restart: 'Yeniden başlat', mainMenu: 'Ana menü',
+    goalsTitle: 'Hedeflerin', goalDone: 'Hedef tamamlandı', careerSum: '{p} marş · {h} isabet · en iyi kombo {c}', restartHint: 'Hızlı yeniden başlat: R', againHint: 'Tekrar oyna: R', restartConfirm: 'Yeniden başlatmak için R’ye tekrar bas',
+    tutReset: 'İpuçlarını sıfırla', tutResetDone: 'İpuçları yeniden gösterilecek', tutKey: '{inst}: {key} tuşuna bas', tutTouch: '{inst}: bu şeride dokun', tutHold: '{inst}: basılı tut, nota bitince bırak',
+    lane0: 'Davul', lane1: 'Kös', lane2: 'Zurna', lane3: 'Zil',
+    gFirst: 'Bir marşı bitir', gS: 'Bir marşta S derecesi al', gC50: '50 kombo yap', gC100: '100 kombo yap', gFC: 'Bir marşı tam kombo bitir', gL4: 'Dört katmana ulaş', gHard: 'Zor’da bir marşı bitir', gAll: '6 marşın hepsini bitir', gHits: '1000 isabetli vuruş yap',
     master: 'Ana ses', music: 'Müzik', sfx: 'Efektler', noteSpeed: 'Nota hızı', language: 'Dil', quality: 'Kalite', low: 'Düşük', high: 'Yüksek',
     fullscreen: 'Tam ekran', keys: 'Tuşlar', pressKey: 'Bir tuşa basın', rebindDone: 'Tuş atandı',
     qualitySet: 'Kalite: {q}. Sayfa yenilenince uygulanır.',
@@ -3225,6 +3273,10 @@ const I18N = {
     play: 'Play', settings: 'Settings', calib: 'Calibration', back: 'Back', start: 'Start',
     selectSong: 'Choose a song', easy: 'Easy', normal: 'Normal', hard: 'Hard',
     resume: 'Resume', restart: 'Restart', mainMenu: 'Main menu',
+    goalsTitle: 'Your goals', goalDone: 'Goal complete', careerSum: '{p} marches · {h} hits · best combo {c}', restartHint: 'Quick restart: R', againHint: 'Play again: R', restartConfirm: 'Press R again to restart',
+    tutReset: 'Reset hints', tutResetDone: 'Hints will show again', tutKey: '{inst}: press {key}', tutTouch: '{inst}: tap this lane', tutHold: '{inst}: hold, release when the note ends',
+    lane0: 'Drum', lane1: 'Kös', lane2: 'Zurna', lane3: 'Cymbal',
+    gFirst: 'Finish a march', gS: 'Earn an S grade', gC50: 'Reach a 50 combo', gC100: 'Reach a 100 combo', gFC: 'Finish a march with a full combo', gL4: 'Reach all four layers', gHard: 'Finish a march on Hard', gAll: 'Finish all 6 marches', gHits: 'Land 1000 hits',
     master: 'Master', music: 'Music', sfx: 'Effects', noteSpeed: 'Note speed', language: 'Language', quality: 'Quality', low: 'Low', high: 'High',
     fullscreen: 'Fullscreen', keys: 'Keys', pressKey: 'Press a key', rebindDone: 'Key set',
     qualitySet: 'Quality: {q}. It applies after a page reload.',
@@ -3681,6 +3733,7 @@ function startSong(idx, diff, opts = {}) {
   G.score = 0; G.combo = 0; G.maxCombo = 0; G.spirit = 100; G.cnt = { perfect: 0, good: 0, miss: 0, brk: 0 };
   G.weight = 0; G.judged = 0; G.hist = []; G.mIdx = 0; G.bIdx = 0;
   G.layers = 1; G.lstreak = 0; G.slip = 0; G.maxLayers = 1; G.layerLog = [];
+  tutCounted = 0; tutHoldSeen = null; lastRKey = 0;
   setLayerGains(1, true);
   G.ended = false; G.endAt = Infinity; G.paused = false; G.result = null; G.cheer = 0.15;
   const ctx = AU.ctx;
@@ -3824,6 +3877,101 @@ function checkFail() {
 }
 
 const Arena_quiet = () => !!(window.Arena && Arena.quiet);
+
+// ----- Tur 2: kariyer hedefleri (arena.mehter.career) ----------------------
+// Yalnızca bot/auto olmayan, kayıt yazılabilen koşularda güncellenir. Puanlama, bulmaca ve rekor mantığına dokunmaz.
+const CAREER_KEY = 'arena.mehter.career';
+function careerLoad() {
+  const c = store(CAREER_KEY, { plays: 0, clears: 0, hits: 0, goalHits: null, bestCombo: 0, s: 0, fc: 0, l4: 0, hard: 0, cleared: {}, goals: {} });
+  if (c.goalHits == null) c.goalHits = c.hits;
+  for (const k of ['plays', 'clears', 'hits', 'goalHits', 'bestCombo', 's', 'fc', 'l4', 'hard']) c[k] = Math.max(0, Number(c[k]) || 0);
+  if (!c.cleared || typeof c.cleared !== 'object' || Array.isArray(c.cleared)) c.cleared = {};
+  if (!c.goals || typeof c.goals !== 'object' || Array.isArray(c.goals)) c.goals = {};
+  return c;
+}
+const clearedCount = (c) => SONGS.reduce((n, _, i) => n + (c.cleared[i] ? 1 : 0), 0);
+const GOALS = [
+  { id: 'gFirst', ok: (c) => c.clears >= 1, prog: (c) => Math.min(c.clears, 1) + '/1' },
+  { id: 'gS', ok: (c) => c.s >= 1, prog: (c) => Math.min(c.s, 1) + '/1' },
+  { id: 'gC50', ok: (c) => c.bestCombo >= 50, prog: (c) => Math.min(c.bestCombo, 50) + '/50' },
+  { id: 'gC100', ok: (c) => c.bestCombo >= 100, prog: (c) => Math.min(c.bestCombo, 100) + '/100' },
+  { id: 'gFC', ok: (c) => c.fc >= 1, prog: (c) => Math.min(c.fc, 1) + '/1' },
+  { id: 'gL4', ok: (c) => c.l4 >= 1, prog: (c) => Math.min(c.l4, 1) + '/1' },
+  { id: 'gHard', ok: (c) => c.hard >= 1, prog: (c) => Math.min(c.hard, 1) + '/1' },
+  { id: 'gAll', ok: (c) => clearedCount(c) >= SONGS.length, prog: (c) => Math.min(clearedCount(c), SONGS.length) + '/' + SONGS.length },
+  { id: 'gHits', ok: (c) => c.goalHits >= 1000, prog: (c) => Math.min(c.goalHits, 1000) + '/1000' },
+];
+// Koşu bitince kariyeri günceller; bu koşuda yeni tamamlanan hedeflerin kimliklerini döndürür.
+function careerRecord(r, noFailRun) {
+  const c = careerLoad();
+  const runHits = r.cnt.perfect + r.cnt.good;
+  c.plays++;
+  c.hits += runHits;
+  const done = [];
+  if (!noFailRun) {
+    c.goalHits += runHits;
+    c.bestCombo = Math.max(c.bestCombo, r.maxCombo);
+    if (r.maxLayers >= 4) c.l4++;
+    if (!r.defeat) {
+      c.clears++;
+      if (r.grade === 'S') c.s++;
+      if (r.fullCombo) c.fc++;
+      if (G.diff === 'hard') c.hard++;
+      if (G.idx >= 0 && G.idx < SONGS.length) c.cleared[G.idx] = 1;
+    }
+    for (const g of GOALS) if (!c.goals[g.id] && g.ok(c)) { c.goals[g.id] = Date.now(); done.push(g.id); }
+  }
+  persist(CAREER_KEY, c);
+  return done;
+}
+
+// ----- Tur 2: ilk dakika rehberi (arena.mehter.tut) -------------------------
+// İlk 12 isabete kadar yaklaşan notanın şeridini ve tuşunu, ilk 3 zurna notasında basılı tutmayı söyler.
+// Yalnızca görsel katmandır: oyun durumunu (G) yalnızca okur, hiçbir şey değiştirmez; bot ve kayıtsız koşularda kapalıdır.
+const TUT_KEY = 'arena.mehter.tut', TUT_LIMIT = 12, TUT_HOLD_MAX = 3;
+const TUT = (() => { const t = store(TUT_KEY, { hits: 0, hold: 0 }); t.hits = Math.max(0, Number(t.hits) || 0); t.hold = Math.max(0, Number(t.hold) || 0); return t; })();
+let tutCounted = 0, tutHoldSeen = null, tutShown = '', lastRKey = 0;
+const tutOn = () => !G.auto && !G.bot && !Arena_quiet() && G.screen === 'play' && !G.paused && (TUT.hits < TUT_LIMIT || TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state === 0));
+function updateTutCue() {
+  const el = $('#tutcue');
+  if (!el) return;
+  let text = '';
+  if (tutOn()) {
+    const run = G.cnt.perfect + G.cnt.good;
+    if (run > tutCounted) {
+      if (TUT.hits < TUT_LIMIT) { TUT.hits = Math.min(TUT_LIMIT, TUT.hits + (run - tutCounted)); persist(TUT_KEY, TUT); }
+      tutCounted = run;
+    }
+    const needHold = TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state === 0);
+    const wantHoldOnly = TUT.hits >= TUT_LIMIT;
+    let n = null;
+    for (let l = 0; l < 4; l++) {
+      const L = G.lanes[l];
+      for (let i = G.lp[l]; i < L.length; i++) {
+        const cur = L[i];
+        if (cur.t - G.gt > 1.8) break;
+        if (cur.state !== 0 || cur.t - G.gt <= -0.15) continue;
+        if (wantHoldOnly && !(cur.dur > 0 && (TUT.hold < TUT_HOLD_MAX || tutHoldSeen === cur))) continue;
+        if (!n || cur.t < n.t - 1e-4 || (Math.abs(cur.t - n.t) <= 1e-4 && needHold && cur.dur > 0 && n.dur === 0)) n = cur;
+        break;
+      }
+    }
+    if (n) {
+      const inst = T('lane' + n.lane);
+      if (n.dur > 0 && (TUT.hold < TUT_HOLD_MAX || tutHoldSeen === n)) {
+        text = T('tutHold').replace('{inst}', inst);
+        if (tutHoldSeen !== n) { tutHoldSeen = n; TUT.hold++; persist(TUT_KEY, TUT); }
+      } else if (TUT.hits < TUT_LIMIT) {
+        text = (PHONE ? T('tutTouch') : T('tutKey')).replace('{inst}', inst).replace('{key}', String(S.keys[n.lane] || '').toUpperCase());
+      }
+    }
+  }
+  if (text !== tutShown) {
+    tutShown = text;
+    if (text) el.textContent = text;
+    el.classList.toggle('show', !!text);
+  }
+}
 function endSong(defeat) {
   G.ended = true;
   const total = Math.max(1, G.notes.length);
@@ -3853,7 +4001,9 @@ function endSong(defeat) {
     if (G.daily) { const d = Arena.daily(); if (d.day === G.daily) G.result.streak = d.complete(G.result.score); }
   }
   if (!G.auto && !G.bot && (G.idx >= 0 || G.daily) && !Arena_quiet()) pushHistory({ t: Date.now(), idx: G.idx, diff: G.diff, score: G.result.score, grade, fc: G.result.fullCombo, defeat: !!defeat });
+  if (!G.auto && !G.bot && !Arena_quiet()) G.result.goals = careerRecord(G.result, noFailRun);
   showResults();
+  if (G.result.goals) for (const id of G.result.goals) toast(T('goalDone') + ': ' + T(id));
   if (window.Arena && Arena.complete) Arena.complete({ mount: $('#scr-results .results-panel') });   // arena-kit v1.1: mehter/complete + one-tap 👍/👎 (nothing on ?auto)
 }
 function showResults() {
@@ -3935,8 +4085,14 @@ function goTitle() {
 function pauseGame() {
   if (G.screen !== 'play' || G.paused) return;
   G.paused = true;
+  lastRKey = 0;
   if (G.clock === 'audio' && AU.ctx) AU.ctx.suspend();
   show('pause');
+}
+async function restartRun() {
+  if (!G.song) return;
+  await readyAudio();
+  startSong(G.idx, G.diff, { auto: G.auto, bot: G.bot, song: G.idx < 0 ? G.song : undefined });
 }
 function resumeGame() {
   if (G.screen !== 'pause') return;
@@ -5190,7 +5346,7 @@ function wireUI() {
   $('#b-cal-back').addEventListener('click', () => { CAL.on = false; G.calibOn = false; stopAll(); show('title'); refreshBest(); });
   $('#b-pause').addEventListener('click', pauseGame);
   $('#b-resume').addEventListener('click', resumeGame);
-  $('#b-restart').addEventListener('click', async () => { await readyAudio(); startSong(G.idx, G.diff, { auto: G.auto, bot: G.bot, song: G.idx < 0 ? G.song : undefined }); });
+  $('#b-restart').addEventListener('click', restartRun);
   $('#b-main').addEventListener('click', goTitle);
   // results card = the natural break (song over): leaving it may show a portal ad first (afterBreak)
   $('#b-main2').addEventListener('click', () => afterBreak(goTitle));
@@ -5204,6 +5360,7 @@ function wireUI() {
   // share and another game on the results scroll
   $('#b-daily').addEventListener('click', async () => { if (!window.Arena) return; await readyAudio(); startSong(-1, 'normal', { song: dailySong(Arena.daily()) }); });
   $('#b-a11y').addEventListener('click', () => { if (window.Arena) Arena.openSettings(); });
+  $('#b-tut-reset').addEventListener('click', () => { TUT.hits = 0; TUT.hold = 0; tutCounted = G.cnt.perfect + G.cnt.good; tutHoldSeen = null; if (!Arena_quiet()) persist(TUT_KEY, TUT); toast(T('tutResetDone')); });
   $('#b-share').addEventListener('click', () => {
     const r = G.result; if (!r || !window.Arena) return;
     Arena.share({ title: 'Mehter · ' + (r.defeat ? T('defeat') : T('cleared')), url: 'https://furkiozknn.github.io/mehter/',
@@ -5283,6 +5440,17 @@ function onKey(e) {
   if (k === 'm' && !laneKey) { S.musicOn = !S.musicOn; applyVolumes(); saveSettings(); return; }
   if (k === 'x' && !laneKey) { S.sfxOn = !S.sfxOn; applyVolumes(); saveSettings(); return; }
   if (k === 'l' && !laneKey) { setLang(LANG === 'tr' ? 'en' : 'tr'); return; }
+  // hızlı yeniden başlatma: duraklatmada ve sonuçta tek R; oyun sırasında kazara basışa karşı 1,5 sn içinde çift R
+  if (k === 'r' && !laneKey && !e.ctrlKey && !e.metaKey && !e.altKey && !G.auto && !G.bot) {
+    if (G.screen === 'pause') { restartRun(); return; }
+    if (G.screen === 'results') { if (!breakBusy && G.song) $('#b-again').click(); return; }
+    if (G.screen === 'play' && !G.paused && G.song) {
+      const now = performance.now();
+      if (lastRKey && now - lastRKey < 1500) { lastRKey = 0; restartRun(); }
+      else { lastRKey = now; toast(T('restartConfirm')); }
+      return;
+    }
+  }
   if ((k === 'p' && !laneKey) || k === 'escape') {
     if (G.screen === 'play') pauseGame();
     else if (G.screen === 'pause') resumeGame();
@@ -5328,6 +5496,7 @@ function frame(now) {
   if (FX) FX.render(); else R.render(scene, cam);
   G.frames++;
   if (G.screen === 'play' || G.screen === 'pause') refreshHud();
+  updateTutCue();
   if (FLAG.debug || Q.has('debug')) updateDebug();
 }
 function updateVisuals(dt) {
@@ -5404,27 +5573,44 @@ window.mehter = Object.assign(G, {
 });
 window.mehterSim = (sec) => simulate(sec);
 
-// ----- v2.2: sürüm, Yenilikler, son marşlar ---------------------------------
-const VERSION = { v: '2.2', date: { tr: 'Aralık 2026', en: 'December 2026' } };
+// ----- v2.3: sürüm, Yenilikler, son marşlar ---------------------------------
+const VERSION = { v: '2.3', date: { tr: 'Aralık 2026', en: 'December 2026' } };
 const NEWS = {
   tr: [
-    '<b>Pratik Modu ve kontroller:</b> oyun sırasında Pratik Modu anında etkili olur; tüm menüler Esc ile kapanır; ön dinleme düğmesi ikinci tıkta durur.',
-    '<b>Dokunmatik ve geri bildirim:</b> uzun zurna notalarında parmak takibi ve parlaklık korundu; İyi vuruşlarda anlık erken/geç ipucu ve Kolay modda 2 şerit uyarısı eklendi.',
-    '<b>Kalibrasyon ve erişilebilirlik:</b> sessiz kalibrasyon uyarısı, çift basış koruması, sekme oto-duraklatma ayarına uyum, güvenli çentik boşlukları ve yazı boyutu ölçeği.',
-    '<b>Kararlılık ve performans:</b> Günün Marşı artık son marşlara yazılır; Düşük kalitede post-processing kapanır ve gizli 3D bando/mozaik kaynakları temizlendi.',
+    '<b>İlk dakika rehberi:</b> yeni oyuncuya ilk 12 vuruşta yaklaşan notanın şeridi ve tuşu, ilk zurna notalarında basılı tutma ipucu gösterilir; Ayarlar’dan sıfırlanabilir.',
+    '<b>Hızlı yeniden başlatma:</b> duraklatmada ve sonuç ekranında <b>R</b> tuşu; oyun sırasında kazara basışa karşı 1,5 sn içinde iki kez R.',
+    '<b>Hedefler ve kariyer:</b> 9 kalıcı hedef (ilk marş, S derecesi, 50/100 kombo, tam kombo, dört katman, Zor, 6 marşın hepsi, 1000 vuruş); tamamlanınca bildirim gelir, ilerleme bu pencerede görünür.',
+    '<b>Önceki sürüm (v2.2):</b> Pratik Modu anında etkili, tüm menüler Esc ile kapanır, dokunmatik hold kararlılığı, erken/geç ipucu ve erişilebilirlik düzeltmeleri.',
   ],
   en: [
-    '<b>Practice Mode &amp; controls:</b> Practice Mode now applies immediately mid-song; Esc closes every menu; the preview button toggles stop on a second click.',
-    '<b>Touch &amp; timing feedback:</b> pointer capture keeps zurna holds steady and lit; Good hits show an instant early/late cue, and Easy mode notes its 2 active lanes.',
-    '<b>Calibration &amp; accessibility:</b> muted-audio warning and duplicate-tap filter in calibration, auto-pause setting support, safe-area insets and text-size scaling.',
-    '<b>Stability &amp; performance:</b> Today\u2019s March is saved to your last marches; Low quality turns off post-processing and skips hidden 3D band/mosaic work.',
+    '<b>First-minute guide:</b> for new players the first 12 hits show the lane and key of the next note, and the first zurna notes show a hold tip; reset it in Settings.',
+    '<b>Quick restart:</b> press <b>R</b> on the pause and results screens; during play press R twice within 1.5 s so a stray key cannot reset your run.',
+    '<b>Goals &amp; career:</b> 9 lasting goals (first march, S grade, 50/100 combo, full combo, four layers, Hard, all 6 marches, 1000 hits); a toast appears on completion and progress is listed in this window.',
+    '<b>Previous version (v2.2):</b> instant Practice Mode, Esc closes every menu, steadier touch holds, early/late cue and accessibility fixes.',
   ],
 };
 const loadHistory = () => { try { const a = JSON.parse(localStorage.getItem('arena.mehter.history') || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.score === 'number').slice(0, 8) : []; } catch (e) { return []; } };
 function pushHistory(h) { const a = loadHistory(); a.unshift(h); persist('arena.mehter.history', a.slice(0, 8)); }
+function renderGoals() {
+  const c = careerLoad();
+  setText($('#goal-sum'), T('careerSum').replace('{p}', c.plays).replace('{h}', c.hits).replace('{c}', c.bestCombo));
+  const ul = $('#goal-list');
+  ul.textContent = '';
+  for (const g of GOALS) {
+    const done = !!c.goals[g.id];
+    const li = document.createElement('li');
+    if (done) li.className = 'done';
+    const mk = (cls, txt) => { const sp = document.createElement('span'); sp.className = cls; sp.textContent = txt; li.appendChild(sp); };
+    mk('gl-mark', done ? '✓' : '○');
+    mk('gl-txt', T(g.id));
+    if (!done) mk('gl-prog', g.prog(c));
+    ul.appendChild(li);
+  }
+}
 function renderNews() {
   setText($('#news-ver'), T('newsVer').replace('{v}', VERSION.v).replace('{d}', VERSION.date[LANG]));
   $('#news-list').innerHTML = NEWS[LANG].map((x) => `<li>${x}</li>`).join('');
+  renderGoals();
   const hist = loadHistory();
   const loc = LANG === 'tr' ? 'tr-TR' : 'en-GB';
   const el = $('#hist-list');

@@ -50,9 +50,15 @@
 
 </details>
 
-## What's new in v2.2 (December 2026)
+## What's new in v2.3 (December 2026)
 
 The full list is in [CHANGELOG.md](CHANGELOG.md) (Turkish) and in the in-game **Yenilikler / What's new** window (the version tag on the main menu).
+
+- **First-minute guide:** the first 12 hits show the lane and key (or "tap this lane" on touch) of the next note, and the first zurna notes show a hold tip; reset it in Settings.
+- **Quick restart:** `R` on the pause and results screens; press `R` twice within 1.5 s during play.
+- **Goals & career:** 9 lasting goals with progress in the What's new window, stored locally under `arena.mehter.career`.
+
+## What was new in v2.2 (December 2026)
 
 - **Practice Mode & controls:** toggling Practice Mode mid-song takes effect immediately (while keeping records/badges locked if used), `Esc` closes every menu screen, the song preview button stops on a second click, and returning to the main menu from Pause resumes the audio context.
 - **Touch & timing cues:** touch lanes use pointer capture and stay lit while holding zurna notes, holds released during pause no longer stick on resume, Good hits show an instant early/late cue, and Easy mode clearly notes that only the Davul and Kös lanes are used.
