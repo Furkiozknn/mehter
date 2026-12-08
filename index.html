@@ -3931,7 +3931,7 @@ function careerRecord(r, noFailRun) {
 const TUT_KEY = 'arena.mehter.tut', TUT_LIMIT = 12, TUT_HOLD_MAX = 3;
 const TUT = (() => { const t = store(TUT_KEY, { hits: 0, hold: 0 }); t.hits = Math.max(0, Number(t.hits) || 0); t.hold = Math.max(0, Number(t.hold) || 0); return t; })();
 let tutCounted = 0, tutHoldSeen = null, tutShown = '', lastRKey = 0;
-const tutOn = () => !G.auto && !G.bot && !Arena_quiet() && G.screen === 'play' && !G.paused && (TUT.hits < TUT_LIMIT || TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state === 0));
+const tutOn = () => !G.auto && !G.bot && !Arena_quiet() && G.screen === 'play' && !G.paused && (TUT.hits < TUT_LIMIT || TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state < 2));
 function updateTutCue() {
   const el = $('#tutcue');
   if (!el) return;
@@ -3942,19 +3942,23 @@ function updateTutCue() {
       if (TUT.hits < TUT_LIMIT) { TUT.hits = Math.min(TUT_LIMIT, TUT.hits + (run - tutCounted)); persist(TUT_KEY, TUT); }
       tutCounted = run;
     }
-    const needHold = TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state === 0);
+    const holdingTut = !!(tutHoldSeen && tutHoldSeen.state === 1);
+    const needHold = TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state < 2);
     const wantHoldOnly = TUT.hits >= TUT_LIMIT;
-    let n = null;
-    for (let l = 0; l < 4; l++) {
-      const L = G.lanes[l];
-      for (let i = G.lp[l]; i < L.length; i++) {
-        const cur = L[i];
-        if (cur.t - G.gt > 1.8) break;
-        if (cur.state !== 0 || cur.t - G.gt <= -0.15) continue;
-        if (wantHoldOnly && !(cur.dur > 0 && (TUT.hold < TUT_HOLD_MAX || tutHoldSeen === cur))) continue;
-        if (!n || cur.t < n.t - 1e-4 || (Math.abs(cur.t - n.t) <= 1e-4 && needHold && cur.dur > 0 && n.dur === 0)) n = cur;
-        break;
+    let n = wantHoldOnly && holdingTut ? tutHoldSeen : null;
+    if (!n) {
+      for (let l = 0; l < 4; l++) {
+        const L = G.lanes[l];
+        for (let i = G.lp[l]; i < L.length; i++) {
+          const cur = L[i];
+          if (cur.t - G.gt > 1.8) break;
+          if (cur.state !== 0 || cur.t - G.gt <= -0.15) continue;
+          if (wantHoldOnly && !(cur.dur > 0 && (TUT.hold < TUT_HOLD_MAX || tutHoldSeen === cur))) continue;
+          if (!n || cur.t < n.t - 1e-4 || (Math.abs(cur.t - n.t) <= 1e-4 && needHold && cur.dur > 0 && n.dur === 0)) n = cur;
+          break;
+        }
       }
+      if (!n && holdingTut) n = tutHoldSeen;
     }
     if (n) {
       const inst = T('lane' + n.lane);
@@ -4089,10 +4093,18 @@ function pauseGame() {
   if (G.clock === 'audio' && AU.ctx) AU.ctx.suspend();
   show('pause');
 }
+let restarting = false;
 async function restartRun() {
-  if (!G.song) return;
-  await readyAudio();
-  startSong(G.idx, G.diff, { auto: G.auto, bot: G.bot, song: G.idx < 0 ? G.song : undefined });
+  if (restarting || !G.song) return;
+  const screen = G.screen, song = G.song;
+  restarting = true;
+  try {
+    await readyAudio();
+    if (G.screen !== screen || G.song !== song) return;
+    startSong(G.idx, G.diff, { auto: G.auto, bot: G.bot, song: G.idx < 0 ? G.song : undefined });
+  } finally {
+    restarting = false;
+  }
 }
 function resumeGame() {
   if (G.screen !== 'pause') return;
