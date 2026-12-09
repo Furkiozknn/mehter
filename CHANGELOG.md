@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026 (Cilalama turu)
+
+- **Devam geri sayımı:** duraklatmadan «Devam» denince şarkı BPM'ine bağlı 3-2-1 sayımı gösterilir; sayım boyunca şarkı saati donuk kalır ve tuşlar nota yargılamaz, böylece geri dönüşte haksız kombo kaybı olmaz. Sayım sırasında `Esc`/`P` ya da sekme değişimi tekrar duraklatır. Ayarlar → «Devam geri sayımı» ile kapatılır (`arena.mehter.cd`); bot/`?auto` koşularında ve şarkının ilk saniyelerinde çıkmaz; azaltılmış harekette animasyonsuz, yüksek karşıtlıkta yüksek kontrastlıdır.
+- **Sonuç ekranında «bir sonraki hedef»:** bir üst derece için gereken ek doğruluk yüzdesi (ya da S'te tam kombo için kalan kaçırma sayısı) ve en çok kaçırılan şerit tek satırda gösterilir. Yalnızca gösterimdir; puanlama ve derece eşikleri değişmedi.
+- **Şarkı kartında zorluk başına derece:** her kartta Kolay/Normal/Zor için en iyi derece rozeti; oynanmamış zorluklar soluk ve kesikli çerçeveli. Mevcut rekor anahtarları yalnızca okunur.
+- **Metinler:** tüm yeni metinler TR ve EN eklendi; sürüm v2.4.
+
 ## v2.3 · Aralık 2026 (Oynanış turu)
 
 - **İlk dakika rehberi:** yeni oyuncuya ilk 12 isabete kadar yaklaşan notanın şeridi ve tuşu (dokunmatikte «bu şeride dokun»), ilk 3 zurna notasında «basılı tut» ipucu gösterilir. Yerelde `arena.mehter.tut` anahtarında tutulur; Ayarlar → «İpuçlarını sıfırla» ile yeniden açılır. Bot, `?auto` ve kayıtsız (`?nosave`) koşularda görünmez; yüksek karşıtlık ve azaltılmış hareket ayarlarına uyar.
