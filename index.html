@@ -1857,6 +1857,11 @@ h2 {
 .grade-tag.grade-A { background: #3E7EA6; color: #FFF; }
 .grade-tag.grade-B { background: #2E6B4F; color: #FFF; }
 .grade-tag.grade-C { background: #8C1D2F; color: #FFF; }
+/* Tur 3: şarkı kartında zorluk başına en iyi derece */
+.card-diffs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.card-diffs .dchip { font-size: 10.5px; padding: 1px 6px; }
+.card-diffs .dchip.none { background: transparent; color: var(--parchment); border: 1px dashed rgba(232, 178, 58, 0.45); opacity: 0.55; font-weight: 700; border-radius: 4px; }
+html[data-arena-contrast] .card-diffs .dchip.none { opacity: 1; border-color: #fff; }
 
 .preview-btn {
   min-width: 44px;
@@ -2537,6 +2542,31 @@ body.easy-mode #touch .tz[data-lane="2"], body.easy-mode #touch .tz[data-lane="3
 body:not(.playing) #tutcue { display: none; }
 html[data-arena-reduced-motion] #tutcue { transition: none; }
 html[data-arena-contrast] #tutcue { background: #000; border-color: #fff; color: #fff; }
+/* Tur 3: duraklatmadan dönüşte 3-2-1 geri sayım ve sonuç ekranı hedef satırı */
+#cdown {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  pointer-events: none;
+  min-width: 1.6em;
+  text-align: center;
+  font-size: calc(96px * var(--arena-text-scale, 1));
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gold-hi, #F3D27A);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+}
+#cdown.show { opacity: 1; animation: cd-pop 0.45s ease-out; }
+@keyframes cd-pop { from { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+body:not(.playing) #cdown { display: none; }
+html[data-arena-reduced-motion] #cdown.show { animation: none; }
+html[data-arena-contrast] #cdown { color: #fff; text-shadow: 0 0 0 #000; -webkit-text-stroke: 2px #000; }
+@media (prefers-reduced-motion: reduce) { #cdown.show { animation: none; } }
+.next-goal { margin: 4px 0 6px; font-size: calc(13.5px * var(--arena-text-scale, 1)); font-weight: 700; color: var(--gold-hi, #F3D27A); text-align: center; overflow-wrap: anywhere; }
+html[data-arena-contrast] .next-goal { color: #fff; }
 .key-hint { font-size: calc(12px * var(--arena-text-scale, 1)); margin: 6px 0 0; }
 .goal-sum { margin: 2px 0 6px; font-size: calc(13px * var(--arena-text-scale, 1)); text-align: left; }
 .goal-list { margin: 0; padding: 0; list-style: none; text-align: left; font-size: calc(13px * var(--arena-text-scale, 1)); color: var(--parchment); }
@@ -2879,6 +2909,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
 
 <div id="judge" aria-live="polite"></div>
 <div id="tutcue" aria-hidden="true"></div>
+<div id="cdown" role="status" aria-live="assertive"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <pre id="dbg" class="hidden"></pre>
 
@@ -2941,7 +2972,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <p class="loading" id="loading">Yükleniyor… 0/1</p>
       <div id="title-best"></div>
       <p id="title-daily" class="muted"></p>
-      <button id="b-news" class="ver" type="button" aria-haspopup="dialog"><span id="ver-txt">v2.3 · Aralık 2026</span></button>
+      <button id="b-news" class="ver" type="button" aria-haspopup="dialog"><span id="ver-txt">v2.4 · Aralık 2026</span></button>
     </div>
   </div>
   <div class="foot"><a id="a-others" href="https://furkiozknn.github.io/" data-i18n="otherGames">Diğer oyunlar</a> · <span data-i18n="builtBy">Claude Haiku 5.5 ile yapıldı</span></div>
@@ -3019,6 +3050,10 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
       <div class="row">
         <span data-i18n="practice">Pratik Modu</span>
         <div class="seg" style="flex:1"><button data-prac="0" data-i18n="off">Kapalı</button><button data-prac="1" data-i18n="on">Açık</button></div>
+      </div>
+      <div class="row">
+        <span data-i18n="cdSetting">Devam geri sayımı</span>
+        <div class="seg" style="flex:1"><button data-cd="0" data-i18n="off">Kapalı</button><button data-cd="1" data-i18n="on">Açık</button></div>
       </div>
       <div class="row">
         <button id="b-fs" class="full-btn" data-i18n="fullscreen">Tam ekran</button>
@@ -3130,6 +3165,7 @@ body.playing #hud, body.playing #spirit, body.playing #layers { display: flex; }
     
     <div id="r-record" class="seal-record"></div>
     <p id="r-daily" class="muted"></p>
+    <p id="r-next" class="next-goal hidden" role="status"></p>
 
     <div class="btns res-btns">
       <button id="b-easy" class="primary hidden" data-i18n="tryEasy">Kolay’da dene</button>
@@ -3219,6 +3255,7 @@ const I18N = {
     selectSong: 'Şarkı seç', easy: 'Kolay', normal: 'Normal', hard: 'Zor',
     resume: 'Devam', restart: 'Yeniden başlat', mainMenu: 'Ana menü',
     goalsTitle: 'Hedeflerin', goalDone: 'Hedef tamamlandı', careerSum: '{p} marş · {h} isabet · en iyi kombo {c}', restartHint: 'Hızlı yeniden başlat: R', againHint: 'Tekrar oyna: R', restartConfirm: 'Yeniden başlatmak için R’ye tekrar bas',
+    cdSetting: 'Devam geri sayımı', nextGrade: 'Bir üst derece ({g}) için %{p} daha doğruluk', nextLane: 'En çok kaçırdığın şerit: {inst} ({n})', nextFC: 'Tam kombo için {n} kaçırma kaldı', diffTag: 'Zorluk başına en iyi derece',
     tutReset: 'İpuçlarını sıfırla', tutResetDone: 'İpuçları yeniden gösterilecek', tutKey: '{inst}: {key} tuşuna bas', tutTouch: '{inst}: bu şeride dokun', tutHold: '{inst}: basılı tut, nota bitince bırak',
     lane0: 'Davul', lane1: 'Kös', lane2: 'Zurna', lane3: 'Zil',
     gFirst: 'Bir marşı bitir', gS: 'Bir marşta S derecesi al', gC50: '50 kombo yap', gC100: '100 kombo yap', gFC: 'Bir marşı tam kombo bitir', gL4: 'Dört katmana ulaş', gHard: 'Zor’da bir marşı bitir', gAll: '6 marşın hepsini bitir', gHits: '1000 isabetli vuruş yap',
@@ -3274,6 +3311,7 @@ const I18N = {
     selectSong: 'Choose a song', easy: 'Easy', normal: 'Normal', hard: 'Hard',
     resume: 'Resume', restart: 'Restart', mainMenu: 'Main menu',
     goalsTitle: 'Your goals', goalDone: 'Goal complete', careerSum: '{p} marches · {h} hits · best combo {c}', restartHint: 'Quick restart: R', againHint: 'Play again: R', restartConfirm: 'Press R again to restart',
+    cdSetting: 'Resume countdown', nextGrade: '{p}% more accuracy for the next grade ({g})', nextLane: 'Most missed lane: {inst} ({n})', nextFC: '{n} misses away from a full combo', diffTag: 'Best grade per difficulty',
     tutReset: 'Reset hints', tutResetDone: 'Hints will show again', tutKey: '{inst}: press {key}', tutTouch: '{inst}: tap this lane', tutHold: '{inst}: hold, release when the note ends',
     lane0: 'Drum', lane1: 'Kös', lane2: 'Zurna', lane3: 'Cymbal',
     gFirst: 'Finish a march', gS: 'Earn an S grade', gC50: 'Reach a 50 combo', gC100: 'Reach a 100 combo', gFC: 'Finish a march with a full combo', gL4: 'Reach all four layers', gHard: 'Finish a march on Hard', gAll: 'Finish all 6 marches', gHits: 'Land 1000 hits',
@@ -3718,6 +3756,7 @@ function refreshHud() {
 // ----- song flow -----------------------------------------------------------
 function startSong(idx, diff, opts = {}) {
   const s = opts.song || SONGS[idx];   // opts.song: the daily song (idx -1)
+  cdStop();
   stopPreview();
   clearLaneVisuals();
   G.song = s; G.visSong = s; G.idx = idx; G.diff = diff; if (idx >= 0) G.sel = idx;
@@ -3931,6 +3970,25 @@ function careerRecord(r, noFailRun) {
 const TUT_KEY = 'arena.mehter.tut', TUT_LIMIT = 12, TUT_HOLD_MAX = 3;
 const TUT = (() => { const t = store(TUT_KEY, { hits: 0, hold: 0 }); t.hits = Math.max(0, Number(t.hits) || 0); t.hold = Math.max(0, Number(t.hold) || 0); return t; })();
 let tutCounted = 0, tutHoldSeen = null, tutShown = '', lastRKey = 0;
+
+// ----- Tur 3: duraklatmadan dönüşte 3-2-1 geri sayım (arena.mehter.cd) ---------
+// Geri sayım boyunca G.paused doğru kalır ve ses bağlamı askıdadır: şarkı saati donuk, tuşlar nota yargılamaz.
+// Sayım bitince finishResume() eski devam akışını çalıştırır. Bot/auto ve şarkının ilk saniyelerinde atlanır.
+const CD_KEY = 'arena.mehter.cd';
+const CD = (() => { const c = store(CD_KEY, { on: true }); c.on = c.on !== false; return c; })();
+let cdTimer = null;
+function cdStop() {
+  clearTimeout(cdTimer); cdTimer = null; G.counting = false;
+  const el = $('#cdown');
+  if (el) { el.classList.remove('show'); el.textContent = ''; }
+}
+function cdStep(n, stepMs) {
+  if (!G.counting || G.screen !== 'play') return;
+  if (n <= 0) { cdStop(); finishResume(); return; }
+  const el = $('#cdown');
+  if (el) { el.classList.remove('show'); void el.offsetWidth; el.textContent = String(n); el.classList.add('show'); }
+  cdTimer = setTimeout(() => cdStep(n - 1, stepMs), stepMs);
+}
 const tutOn = () => !G.auto && !G.bot && !Arena_quiet() && G.screen === 'play' && !G.paused && (TUT.hits < TUT_LIMIT || TUT.hold < TUT_HOLD_MAX || (tutHoldSeen && tutHoldSeen.state < 2));
 function updateTutCue() {
   const el = $('#tutcue');
@@ -3994,6 +4052,7 @@ function endSong(defeat) {
   }
   G.result = { defeat, acc, grade, record, noFail: noFailRun, score: Math.round(G.score), maxCombo: G.maxCombo, maxLayers: G.maxLayers, cnt: { ...G.cnt }, hist: G.hist.slice(), name: G.song.name[LANG] };
   G.result.fullCombo = !defeat && G.cnt.miss === 0 && G.cnt.brk === 0 && G.notes.length > 0;
+  { const lm = [0, 0, 0, 0]; for (const n of G.notes) if (n.state === 2 && n.w === 0) lm[n.lane]++; G.result.laneMiss = lm; }   // yalnızca okur: kaçırılan nota = state 2 ve w 0
   G.endAt = G.gt + 2.5;
   if (G.auto && G.idx >= SONGS.length - 1) G.autoDone = true;
   // arena-kit: passport badges and the daily streak (the bot never writes to the player's passport)
@@ -4036,6 +4095,13 @@ function showResults() {
     if (r.noFail && !r.record) badgeHtml += `<span>${T('noFailResult')}</span>`;
     recEl.innerHTML = badgeHtml;
   }
+  // Tur 3: tek satırlık "bir sonraki hedef" (yalnızca okur; derece eşikleri endSong'takiyle aynı)
+  const nextEl = $('#r-next');
+  if (nextEl) {
+    const nh = G.auto ? '' : nextHint(r);
+    setText(nextEl, nh);
+    nextEl.classList.toggle('hidden', !nh);
+  }
   // a defeat off Easy suggests the easier chart (not for the daily song, which is always Normal)
   const easyBtn = $('#b-easy');
   if (easyBtn) easyBtn.classList.toggle('hidden', !(r.defeat && G.diff !== 'easy' && G.idx >= 0 && !G.auto));
@@ -4057,6 +4123,23 @@ function showResults() {
     if (off) setText($('#r-offset-txt'), T(off > 0 ? 'offsetLate' : 'offsetEarly').replace('{ms}', Math.abs(off)));
   }
 }
+function nextHint(r) {
+  const parts = [];
+  if (!r.defeat && r.grade !== 'S') {
+    const to = r.grade === 'A' ? ['S', 0.95] : r.grade === 'B' ? ['A', 0.85] : ['B', 0.7];
+    const pct = Math.max(0.1, Math.ceil((to[1] - r.acc) * 1000) / 10).toFixed(1);
+    parts.push(T('nextGrade').replace('{g}', to[0]).replace('{p}', LANG === 'tr' ? pct.replace('.', ',') : pct));
+  } else if (!r.defeat && !r.fullCombo) {
+    const n = r.cnt.miss + r.cnt.brk;
+    if (n > 0) parts.push(T('nextFC').replace('{n}', n));
+  }
+  const lm = r.laneMiss || [0, 0, 0, 0];
+  const tot = lm[0] + lm[1] + lm[2] + lm[3];
+  let wl = 0;
+  for (let l = 1; l < 4; l++) if (lm[l] > lm[wl]) wl = l;
+  if (lm[wl] >= 2 && tot >= 3 && lm[wl] / tot >= 0.4) parts.push(T('nextLane').replace('{inst}', T('lane' + wl)).replace('{n}', lm[wl]));
+  return parts.join(' · ');
+}
 // Median hit error in ms when it is a clear bias (>= 20 hits, |median| >= 35 ms), else 0.
 function offsetHint(hist) {
   if (!hist || hist.length < 20) return 0;
@@ -4076,6 +4159,7 @@ function afterBreak(f) {
   Arena.portal.midgame().catch(() => false).then(() => { breakBusy = false; if (G.screen === 'results') f(); });
 }
 function goTitle() {
+  cdStop();
   stopPreview();
   clearLaneVisuals();
   document.body.classList.remove('easy-mode');
@@ -4087,6 +4171,7 @@ function goTitle() {
   refreshBest();
 }
 function pauseGame() {
+  if (G.screen === 'play' && G.counting) { cdStop(); lastRKey = 0; show('pause'); return; }   // sayım sırasında tekrar duraklat
   if (G.screen !== 'play' || G.paused) return;
   G.paused = true;
   lastRKey = 0;
@@ -4108,6 +4193,15 @@ async function restartRun() {
 }
 function resumeGame() {
   if (G.screen !== 'pause') return;
+  if (CD.on && !G.auto && !G.bot && G.song && G.gt > 0.5) {
+    show('play');
+    G.counting = true;   // G.paused kalır, ses bağlamı askıda kalır
+    cdStep(3, Math.round(Math.min(0.7, Math.max(0.35, 60 / (G.song.bpm || 120))) * 1000));
+    return;
+  }
+  finishResume();
+}
+function finishResume() {
   G.paused = false;
   if (G.clock === 'audio' && AU.ctx) AU.ctx.resume().catch(() => {});
   show('play');
@@ -5221,6 +5315,7 @@ function buildSongCards() {
         </div>
         <div class="card-desc">${s.desc[LANG]}</div>
         <div class="card-usul"><span class="usul-dots">${dots}</span><span class="usul-name">${s.usul}</span></div>
+        <div class="card-diffs" role="group" aria-label="${T('diffTag')}">${['easy', 'normal', 'hard'].map((d) => { const bd = bestOf(i, d), g = bd ? safeGrade(bd.grade) : '', nm = T(d); return `<span class="dchip${g ? ' grade-tag grade-' + g : ' none'}" role="img" aria-label="${nm}: ${g || T('none')}">${nm.charAt(0)}${g ? ' ' + g : ''}</span>`; }).join('')}</div>
         <div class="tail">
           <div class="best-pill">
             <span class="best-lbl">${T('best')}:</span>
@@ -5258,6 +5353,7 @@ function refreshSettings() {
   if (spdVal) spdVal.textContent = Number(S.speed ?? 1.0).toFixed(1) + '×';
   for (const b of $$('[data-lang]')) b.classList.toggle('on', b.dataset.lang === LANG);
   for (const b of $$('[data-q]')) b.classList.toggle('on', b.dataset.q === S.quality);
+  for (const b of $$('[data-cd]')) b.classList.toggle('on', (b.dataset.cd === '1') === CD.on);
   refreshPracticeHud();
 }
 // practice toggles (header + settings) and the song-select checkbox share S.noFail
@@ -5342,6 +5438,7 @@ function wireUI() {
   // shadows and pixel ratio are read once at start, so the toast says the change waits for a reload
   for (const b of $$('[data-q]')) b.addEventListener('click', () => { S.quality = b.dataset.q; saveSettings(); refreshSettings(); toast(T('qualitySet').replace('{q}', T(S.quality))); });
   for (const b of $$('[data-prac]')) b.addEventListener('click', () => setPractice(b.dataset.prac === '1', false));
+  for (const b of $$('[data-cd]')) b.addEventListener('click', () => { CD.on = b.dataset.cd === '1'; if (!Arena_quiet()) persist(CD_KEY, CD); refreshSettings(); });
   $('#b-practice-h').addEventListener('click', () => setPractice(!S.noFail, false));
   $('#b-fs').addEventListener('click', toggleFullscreen);
   for (const b of $$('.keys button[data-lane]')) b.addEventListener('click', () => { G.rebind = Number(b.dataset.lane); setText($('#rebind-msg'), T('pressKey')); refreshKeys(); });
@@ -5586,19 +5683,19 @@ window.mehter = Object.assign(G, {
 window.mehterSim = (sec) => simulate(sec);
 
 // ----- v2.3: sürüm, Yenilikler, son marşlar ---------------------------------
-const VERSION = { v: '2.3', date: { tr: 'Aralık 2026', en: 'December 2026' } };
+const VERSION = { v: '2.4', date: { tr: 'Aralık 2026', en: 'December 2026' } };
 const NEWS = {
   tr: [
     '<b>İlk dakika rehberi:</b> yeni oyuncuya ilk 12 vuruşta yaklaşan notanın şeridi ve tuşu, ilk zurna notalarında basılı tutma ipucu gösterilir; Ayarlar’dan sıfırlanabilir.',
     '<b>Hızlı yeniden başlatma:</b> duraklatmada ve sonuç ekranında <b>R</b> tuşu; oyun sırasında kazara basışa karşı 1,5 sn içinde iki kez R.',
     '<b>Hedefler ve kariyer:</b> 9 kalıcı hedef (ilk marş, S derecesi, 50/100 kombo, tam kombo, dört katman, Zor, 6 marşın hepsi, 1000 vuruş); tamamlanınca bildirim gelir, ilerleme bu pencerede görünür.',
-    '<b>Önceki sürüm (v2.2):</b> Pratik Modu anında etkili, tüm menüler Esc ile kapanır, dokunmatik hold kararlılığı, erken/geç ipucu ve erişilebilirlik düzeltmeleri.',
+    '<b>Cilalama (v2.4):</b> duraklatmadan dönüşte 3-2-1 geri sayım (Ayarlar’dan kapatılır), sonuç ekranında «bir sonraki hedef» satırı, şarkı kartlarında zorluk başına en iyi derece.',
   ],
   en: [
     '<b>First-minute guide:</b> for new players the first 12 hits show the lane and key of the next note, and the first zurna notes show a hold tip; reset it in Settings.',
     '<b>Quick restart:</b> press <b>R</b> on the pause and results screens; during play press R twice within 1.5 s so a stray key cannot reset your run.',
     '<b>Goals &amp; career:</b> 9 lasting goals (first march, S grade, 50/100 combo, full combo, four layers, Hard, all 6 marches, 1000 hits); a toast appears on completion and progress is listed in this window.',
-    '<b>Previous version (v2.2):</b> instant Practice Mode, Esc closes every menu, steadier touch holds, early/late cue and accessibility fixes.',
+    '<b>Polish (v2.4):</b> a 3-2-1 countdown when resuming from pause (can be turned off in Settings), a “next goal” line on the results screen, and the best grade per difficulty on song cards.',
   ],
 };
 const loadHistory = () => { try { const a = JSON.parse(localStorage.getItem('arena.mehter.history') || '[]'); return Array.isArray(a) ? a.filter((x) => x && typeof x.score === 'number').slice(0, 8) : []; } catch (e) { return []; } };

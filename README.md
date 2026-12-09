@@ -50,7 +50,13 @@
 
 </details>
 
-## What's new in v2.3 (December 2026)
+## What's new in v2.4 (December 2026)
+
+- **Resume countdown:** a 3-2-1 beat countdown after Pause → Resume (the song clock stays frozen, keys do not judge notes); toggle in Settings, stored under `arena.mehter.cd`.
+- **Next goal on results:** one line showing the extra accuracy needed for the next grade (or misses left for a full combo) and your most-missed lane.
+- **Best grade per difficulty** on every song card (Easy / Normal / Hard).
+
+## What was new in v2.3 (December 2026)
 
 The full list is in [CHANGELOG.md](CHANGELOG.md) (Turkish) and in the in-game **Yenilikler / What's new** window (the version tag on the main menu).
 
